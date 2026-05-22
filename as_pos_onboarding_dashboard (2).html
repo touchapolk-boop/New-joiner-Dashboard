@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AS POS New Joiner Onboarding Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Slate (Neutral background), Indigo (Primary Accent), Emerald (Success/Completion) -->
+    <!-- Application Structure Plan: A 4-tab SPA dashboard. 1. Overview & KPIs. 2. 90-Day Roadmap (Chart). 3. Progress Tracker (Individual). 4. Reference Documents (New addition for managing Google Docs/Sheets links). This structure comprehensively covers the "What", "When", "Who/How", and "Where" of the onboarding process. -->
+    <!-- Visualization & Content Choices: 
+        1. KPIs -> HTML/Tailwind Number Cards.
+        2. Expected Case Performance -> Chart.js Line Chart.
+        3. Timeline -> HTML/Tailwind Vertical Step List.
+        4. Task Tracker -> HTML + Vanilla JS individual data table.
+        5. References -> HTML List + JS Form to add dynamic text links to external Google Docs/Sheets. Goal is resource organization.
+        Confirming NO SVG/Mermaid used. Emojis used for document type iconography.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .tab-active {
+            border-bottom: 2px solid #4f46e5;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            color: #64748b;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-inactive:hover {
+            color: #334155;
+            border-bottom: 2px solid #cbd5e1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <nav class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2">🚀</span>
+                    <h1 class="text-xl font-bold text-slate-800">AS POS Onboarding</h1>
+                </div>
+                <div class="flex items-center space-x-1">
+                    <div class="hidden md:flex items-center px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-sm font-medium">
+                        <span class="mr-2">👨‍🏫</span> Mentors: Tui / Big
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="bg-white border-b border-slate-200 overflow-x-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-6 sm:space-x-8 -mb-px min-w-max" id="tab-container">
+                <button onclick="switchTab('overview')" id="tab-btn-overview" class="tab-active py-4 px-1 text-sm sm:text-base transition-colors duration-200">
+                    🎯 ภาพรวม & เป้าหมาย
+                </button>
+                <button onclick="switchTab('roadmap')" id="tab-btn-roadmap" class="tab-inactive py-4 px-1 text-sm sm:text-base transition-colors duration-200">
+                    📈 แผนงาน 90 วัน
+                </button>
+                <button onclick="switchTab('tracker')" id="tab-btn-tracker" class="tab-inactive py-4 px-1 text-sm sm:text-base transition-colors duration-200">
+                    📋 ติดตามรายบุคคล
+                </button>
+                <button onclick="switchTab('references')" id="tab-btn-references" class="tab-inactive py-4 px-1 text-sm sm:text-base transition-colors duration-200">
+                    📚 เอกสารอ้างอิง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- VIEW: OVERVIEW -->
+        <div id="view-overview" class="block animate-[fadeIn_0.5s_ease-in-out]">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">ยินดีต้อนรับสู่โปรแกรม Onboarding ทีม AS POS</h2>
+                <p class="text-slate-600 leading-relaxed max-w-4xl">
+                    ส่วนนี้แสดงเป้าหมายหลักของการ Onboarding 90 วัน ซึ่งออกแบบมาเพื่อเปลี่ยนพนักงานใหม่ (New Joiner) จากผู้เรียนรู้ให้กลายเป็น <strong>Independent Owner</strong> ที่สามารถพึ่งพาตนเองและบรรลุเป้าหมายของทีมได้จริง ข้อมูลด้านล่างสรุป KPI หลักที่ต้องทำให้สำเร็จภายในเดือนที่ 3 รวมถึงช่องทางการติดต่อ Mentor และผู้ดูแลระบบที่สำคัญ
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col items-center text-center hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-3">⏱️</div>
+                    <h3 class="text-lg font-semibold text-slate-700">Daily Case Target</h3>
+                    <p class="text-3xl font-bold text-indigo-600 my-2">6.5 <span class="text-sm font-normal text-slate-500">เคส / วัน</span></p>
+                    <p class="text-sm text-slate-500 mt-2">เป้าหมายการจัดการและปิดเคสเฉลี่ยภายในเดือนที่ 3</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col items-center text-center hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-3">📚</div>
+                    <h3 class="text-lg font-semibold text-slate-700">Knowledge Base</h3>
+                    <p class="text-3xl font-bold text-emerald-600 my-2">1 <span class="text-sm font-normal text-slate-500">SOP / สัปดาห์</span></p>
+                    <p class="text-sm text-slate-500 mt-2">ร่วมเขียนคู่มือปัญหาเทคนิคเข้าคลังความรู้ของทีม</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col items-center text-center hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-3">💡</div>
+                    <h3 class="text-lg font-semibold text-slate-700">Initiative Project</h3>
+                    <p class="text-3xl font-bold text-amber-500 my-2">1 <span class="text-sm font-normal text-slate-500">โปรเจกต์</span></p>
+                    <p class="text-sm text-slate-500 mt-2">ส่งมอบโปรเจกต์ริเริ่มร่วมกับ Hiring Manager ได้สำเร็จ</p>
+                </div>
+            </div>
+
+            <h3 class="text-xl font-bold text-slate-800 mb-4">📞 ผู้ติดต่อสำคัญ (Key Contacts)</h3>
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                    <div class="p-5">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <span class="text-2xl">👨‍🏫</span>
+                            <span class="font-semibold text-slate-800">Tui (ตุ้ย)</span>
+                        </div>
+                        <p class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-2">Onboarding Buddy</p>
+                        <p class="text-sm text-slate-600">ตอบคำถามรายวัน, สอน Flow งานเทคนิค, พาทำและรีวิวเคส</p>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <span class="text-2xl">👔</span>
+                            <span class="font-semibold text-slate-800">Big (พี่บิ๊ก)</span>
+                        </div>
+                        <p class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-2">Hiring Manager</p>
+                        <p class="text-sm text-slate-600">ดูแลโปรเจกต์ริเริ่ม, OKR, KPIs และการประเมินผลผ่านโปร</p>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <span class="text-2xl">🛠️</span>
+                            <span class="font-semibold text-slate-800">Mint (มิ้นท์)</span>
+                        </div>
+                        <p class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-2">IT Support / Admin</p>
+                        <p class="text-sm text-slate-600">อนุมัติและติดตามสิทธิ์การเข้าใช้งานระบบสืบค้นต่างๆ ภายในสัปดาห์แรก</p>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <span class="text-2xl">🔍</span>
+                            <span class="font-semibold text-slate-800">Ging, Toon</span>
+                        </div>
+                        <p class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-2">Product Specialists</p>
+                        <p class="text-sm text-slate-600">ดูแลเรื่อง Beta Program, Workflow ระบบ POS, และ Reporting</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: ROADMAP -->
+        <div id="view-roadmap" class="hidden animate-[fadeIn_0.5s_ease-in-out]">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">แผนการดำเนินงานและเป้าหมายความเร็ว (Roadmap)</h2>
+                <p class="text-slate-600 leading-relaxed max-w-4xl">
+                    ส่วนนี้แสดงลำดับเหตุการณ์สำคัญ (Milestones) ในช่วง 90 วัน แบ่งเป็นระยะการเตรียมตัว, การปูพื้นฐาน, และการลงลึกเชิงเทคนิค พร้อมทั้งกราฟแสดงการคาดการณ์พัฒนาการความเร็วในการปิดเคส
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col h-full">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center"><span class="mr-2">📈</span> พัฒนาการความเร็วในการรับเคส (Expected Progression)</h3>
+                    <div class="flex-grow flex items-center justify-center w-full">
+                        <div class="chart-container w-full">
+                            <canvas id="progressionChart"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 text-center mt-4">กราฟแสดงจำนวนเคสเฉลี่ยต่อวันที่พนักงานใหม่ควรทำได้ในแต่ละสัปดาห์ จนบรรลุเป้าหมาย 6.5 เคส/วัน</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center"><span class="mr-2">🗓️</span> ลำดับขั้นการเรียนรู้ (Milestones)</h3>
+                    
+                    <div class="relative border-l-2 border-slate-200 ml-3 space-y-8">
+                        <div class="relative pl-6">
+                            <div class="absolute -left-2 top-0.5 w-4 h-4 rounded-full bg-slate-300 border-2 border-white"></div>
+                            <h4 class="font-bold text-slate-800">Pre-Boarding</h4>
+                            <p class="text-sm font-medium text-slate-500 mb-2">ก่อนเริ่มงาน</p>
+                            <p class="text-sm text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-100">ตรวจสอบประวัติ, จัดเตรียมอุปกรณ์ (IT), มอบหมาย Buddy และตารางวันแรก</p>
+                        </div>
+
+                        <div class="relative pl-6">
+                            <div class="absolute -left-2 top-0.5 w-4 h-4 rounded-full bg-indigo-400 border-2 border-white"></div>
+                            <h4 class="font-bold text-slate-800">Week 1: Foundation</h4>
+                            <p class="text-sm font-medium text-indigo-600 mb-2">Day 1 - Day 7</p>
+                            <ul class="text-sm text-slate-600 list-disc list-inside space-y-1 bg-indigo-50/50 p-3 rounded-lg border border-indigo-100">
+                                <li>Orientation & แนะนำทีม</li>
+                                <li>ยื่นขอสิทธิ์ Access ระบบทั้งหมด (Must Complete)</li>
+                                <li>เรียนรู้ AS Workflow, KPIs, Incident Mgt.</li>
+                                <li>เริ่ม Initiative Project (Kick-off)</li>
+                            </ul>
+                        </div>
+
+                        <div class="relative pl-6">
+                            <div class="absolute -left-2 top-0.5 w-4 h-4 rounded-full bg-blue-400 border-2 border-white"></div>
+                            <h4 class="font-bold text-slate-800">Week 2-4: Product Deep Dive & First Execution</h4>
+                            <p class="text-sm font-medium text-blue-600 mb-2">Day 8 - Day 30</p>
+                            <ul class="text-sm text-slate-600 list-disc list-inside space-y-1 bg-blue-50/50 p-3 rounded-lg border border-blue-100">
+                                <li>สาธิต E2E FSPOS/WNPOS & Reporting</li>
+                                <li>Job Shadow บน Slack (#bug-report-pos)</li>
+                                <li>รับเคสแรกบน Salesforce (Cross Functional)</li>
+                                <li>เริ่มเรียนรู้ SOP Contribution & Case Review</li>
+                            </ul>
+                        </div>
+
+                        <div class="relative pl-6">
+                            <div class="absolute -left-2 top-0.5 w-4 h-4 rounded-full bg-emerald-400 border-2 border-white"></div>
+                            <h4 class="font-bold text-slate-800">Month 2-3: Specialist & Independent</h4>
+                            <p class="text-sm font-medium text-emerald-600 mb-2">Day 31 - Day 90</p>
+                            <ul class="text-sm text-slate-600 list-disc list-inside space-y-1 bg-emerald-50/50 p-3 rounded-lg border border-emerald-100">
+                                <li>วิเคราะห์เคสเชิงลึกร่วมกับ Mentor</li>
+                                <li>ลงชื่อเข้าตารางรับเวร (AS POS Rota)</li>
+                                <li>ยกระดับความเร็วสู่ 6.5 เคส/วัน</li>
+                                <li>ลด %Dev Escalation & ประเมินผลทดลองงาน</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: TRACKER (INDIVIDUALIZED) -->
+        <div id="view-tracker" class="hidden animate-[fadeIn_0.5s_ease-in-out]">
+            <div class="mb-4">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">ตารางติดตามความคืบหน้ารายบุคคล (Individual Tracker)</h2>
+                <p class="text-slate-600 leading-relaxed max-w-3xl text-sm">
+                    ส่วนนี้คือเครื่องมือปฏิบัติงานหลักสำหรับ Manager และ Mentor ใช้สร้าง ติดตาม และอัปเดตสถานะภารกิจการ Onboarding ให้พนักงานใหม่ <strong>แยกเป็นรายบุคคล</strong>
+                </p>
+            </div>
+
+            <!-- Profile Selection Area -->
+            <div class="mb-6 bg-indigo-50 rounded-xl p-5 border border-indigo-100 shadow-sm flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div class="flex-grow w-full md:w-auto">
+                    <label class="block text-sm font-bold text-indigo-900 mb-2">👤 เลือกพนักงานใหม่ (Select New Joiner)</label>
+                    <select id="select-joiner" onchange="changeJoiner(this.value)" class="block w-full max-w-md rounded-md border-indigo-300 bg-white py-2 px-3 text-base focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm font-medium text-slate-700">
+                    </select>
+                </div>
+                <div class="flex-shrink-0">
+                    <button onclick="addNewJoiner()" class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-2.5 px-5 rounded-md shadow transition-colors flex items-center justify-center">
+                        <span class="mr-2 text-lg">+</span> เพิ่มพนักงานใหม่
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="mb-4 flex flex-col sm:flex-row gap-3 min-w-max justify-end">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">กรองตาม PIC</label>
+                    <select id="filter-pic" onchange="renderTable()" class="block w-full rounded-md border-slate-300 bg-white py-1.5 px-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 border shadow-sm">
+                        <option value="all">ทุกคน (All)</option>
+                        <option value="Big">Big</option>
+                        <option value="Tui">Tui</option>
+                        <option value="Mint">Mint</option>
+                        <option value="Ging">Ging</option>
+                        <option value="Toon">Toon</option>
+                        <option value="TBC">TBC / อื่นๆ</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">สถานะ</label>
+                    <select id="filter-status" onchange="renderTable()" class="block w-full rounded-md border-slate-300 bg-white py-1.5 px-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 border shadow-sm">
+                        <option value="all">ทั้งหมด</option>
+                        <option value="pending">รอเริ่ม (Pending)</option>
+                        <option value="done">เสร็จสิ้น (Done)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="bg-white shadow-sm rounded-xl border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-16">No.</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Task / Checklist Item</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-32">Timeline</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-24">PIC</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-32">Status</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Feedback / Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tracker-body" class="bg-white divide-y divide-slate-200">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: REFERENCES (NEW) -->
+        <div id="view-references" class="hidden animate-[fadeIn_0.5s_ease-in-out]">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">เอกสารอ้างอิงและคู่มือ (Reference Documents)</h2>
+                <p class="text-slate-600 leading-relaxed max-w-4xl">
+                    ศูนย์รวมลิงก์เอกสาร Google Docs, Google Sheets, หรือแหล่งข้อมูลอื่นๆ ที่จำเป็นต่อการเรียนรู้งานในระหว่างการ Onboarding คุณสามารถคลิกที่ข้อความเพื่อเปิดอ่านเอกสาร หรือสามารถเพิ่มลิงก์เอกสารใหม่ๆ เข้ามาในสารบบได้ด้านล่างนี้
+                </p>
+            </div>
+
+            <!-- Form: Add New Document -->
+            <div class="bg-indigo-50/50 rounded-xl p-6 border border-indigo-100 shadow-sm mb-8">
+                <h3 class="text-lg font-bold text-indigo-900 mb-4 flex items-center"><span class="mr-2">➕</span> เพิ่มลิงก์เอกสารใหม่ (Add Document Link)</h3>
+                <form id="add-doc-form" onsubmit="handleAddNewDoc(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                    <div class="md:col-span-4">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">ข้อความที่ต้องการให้แสดง (Display Text) <span class="text-red-500">*</span></label>
+                        <input type="text" id="doc-title" required placeholder="เช่น แบบฟอร์มขอสิทธิ์ระบบ Salesforce" class="block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm py-2 px-3 border">
+                    </div>
+                    <div class="md:col-span-6">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">URL (ลิงก์ Google Doc, Sheet, ฯลฯ) <span class="text-red-500">*</span></label>
+                        <input type="url" id="doc-url" required placeholder="https://docs.google.com/..." class="block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm py-2 px-3 border">
+                    </div>
+                    <div class="md:col-span-2">
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded shadow transition-colors">
+                            เพิ่มเอกสาร
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- List: Document Links -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-slate-800">คลังเอกสารอ้างอิง</h3>
+                    <span class="text-sm text-slate-500" id="doc-count">0 รายการ</span>
+                </div>
+                <ul id="document-list" class="divide-y divide-slate-100">
+                    <!-- Document items injected via JS -->
+                </ul>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- 1. Master Data & State Management ---
+        const views = ['overview', 'roadmap', 'tracker', 'references'];
+        
+        const masterTasks = [
+            { id: 1, task: "Greeting and Team Introduction", pic: "Big", time: "Week 1" },
+            { id: 2, task: "Request Access for Technical Support", pic: "Mint", time: "Week 1 (Day 7)" },
+            { id: 3, task: "All AS Workflow Support Process", pic: "Big/Tui", time: "Week 1-2" },
+            { id: 4, task: "OKR & Performance Setting", pic: "Big", time: "Week 1" },
+            { id: 5, task: "Incident Management", pic: "Big", time: "Week 1" },
+            { id: 6, task: "Demo E2E Workflow of FSPOS/WNPOS", pic: "Tui/Ging", time: "Week 2" },
+            { id: 7, task: "Demo Reporting", pic: "Toon/Ging", time: "Week 2" },
+            { id: 8, task: "AI Proficiency", pic: "TBC", time: "Week 2" },
+            { id: 9, task: "Initiative Project (Kick-off)", pic: "Big", time: "Week 1-2" },
+            { id: 10, task: "Job Shadow on Slack (#bug-report-pos)", pic: "Tui", time: "Week 2-3" },
+            { id: 11, task: "First Case Accept on Salesforce", pic: "Tui", time: "Week 3" },
+            { id: 12, task: "Bi-Weekly Report Creation", pic: "Toon/Mint", time: "Week 3" },
+            { id: 13, task: "SOP Contribution Guideline & CS Training", pic: "Tui", time: "Week 4" },
+            { id: 14, task: "Weekly Case Review (Case Quality)", pic: "Tui", time: "Week 4+" },
+            { id: 15, task: "AS Monthly Retrospective", pic: "Big", time: "Month 1,2,3" },
+            { id: 16, task: "Monthly Technical Knowledge Sharing", pic: "Mint/Tui", time: "Month 2,3" },
+            { id: 17, task: "AS POS Rota", pic: "Big", time: "Month 2" },
+            { id: 18, task: "Beta Program Support", pic: "Ging", time: "Month 3" }
+        ];
+
+        let newJoinersList = ['Aon', 'Art', 'Non'];
+        let currentJoiner = 'Aon';
+        let joinerProgress = {};
+
+        // Documents State
+        let referenceDocs = [
+            { id: 1, title: "New Joiner Template Guideline (เอกสารแม่แบบการสอนงาน)", url: "#", dateAdded: "ระบบ", type: "doc" },
+            { id: 2, title: "Case Quality Checklist (เกณฑ์วัดคุณภาพการรับเคสเทคนิค)", url: "#", dateAdded: "ระบบ", type: "sheet" },
+            { id: 3, title: "Access Request for Onboarding Form (แบบฟอร์มขอสิทธิ์เข้าใช้งานระบบ AS)", url: "https://docs.google.com/forms/", dateAdded: "ระบบ", type: "form" },
+            { id: 4, title: "AS POS New Joiner - Timeline Tracker (แผนปฏิบัติงาน)", url: "#", dateAdded: "ระบบ", type: "sheet" }
+        ];
+
+        function initJoinerProgress(name) {
+            if (!joinerProgress[name]) {
+                joinerProgress[name] = {};
+                masterTasks.forEach(t => {
+                    let initialNote = "";
+                    if (t.id === 2) initialNote = "ต้องอนุมัติให้เสร็จในสัปดาห์แรก";
+                    if (t.id === 6) initialNote = "แนะให้จับอุปกรณ์จริงที่ออฟฟิศ";
+                    if (t.id === 11) initialNote = "เริ่มจาก Cross Functional Support";
+                    if (t.id === 14) initialNote = "ใช้ Case Quality Checklist";
+                    joinerProgress[name][t.id] = { status: 'pending', notes: initialNote };
+                });
+            }
+        }
+
+        newJoinersList.forEach(name => initJoinerProgress(name));
+        joinerProgress['Aon'][1].status = 'done';
+        joinerProgress['Aon'][2].status = 'done';
+
+        // --- 2. UI Interaction & Rendering ---
+
+        let progressionChartInstance = null;
+
+        function switchTab(targetView) {
+            views.forEach(v => {
+                document.getElementById('view-' + v).classList.add('hidden');
+                document.getElementById('view-' + v).classList.remove('block');
+                
+                const btn = document.getElementById('tab-btn-' + v);
+                if(btn) {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('tab-inactive');
+                }
+            });
+
+            document.getElementById('view-' + targetView).classList.remove('hidden');
+            document.getElementById('view-' + targetView).classList.add('block');
+            
+            const activeBtn = document.getElementById('tab-btn-' + targetView);
+            if(activeBtn) {
+                activeBtn.classList.remove('tab-inactive');
+                activeBtn.classList.add('tab-active');
+            }
+
+            if (targetView === 'roadmap' && !progressionChartInstance) initChart();
+            if (targetView === 'tracker') {
+                updateJoinerDropdown();
+                renderTable();
+            }
+            if (targetView === 'references') renderDocs();
+        }
+
+        // Tracker Logic
+        function updateJoinerDropdown() {
+            const selectEl = document.getElementById('select-joiner');
+            selectEl.innerHTML = '';
+            newJoinersList.forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = `▶ ${name} (Progress Data)`;
+                if (name === currentJoiner) option.selected = true;
+                selectEl.appendChild(option);
+            });
+        }
+
+        function changeJoiner(name) {
+            currentJoiner = name;
+            renderTable();
+        }
+
+        function addNewJoiner() {
+            const newName = prompt("กรุณาระบุชื่อพนักงานใหม่ (Enter New Joiner Name):");
+            if (newName && newName.trim() !== "") {
+                const cleanName = newName.trim();
+                if (!newJoinersList.includes(cleanName)) {
+                    newJoinersList.push(cleanName);
+                    initJoinerProgress(cleanName);
+                    currentJoiner = cleanName;
+                    updateJoinerDropdown();
+                    renderTable();
+                    alert(`สร้างหน้ากระดานติดตามสำหรับ "${cleanName}" สำเร็จ!`);
+                } else {
+                    alert("มีชื่อพนักงานนี้ในระบบแล้ว");
+                    currentJoiner = cleanName;
+                    updateJoinerDropdown();
+                    renderTable();
+                }
+            }
+        }
+
+        function toggleStatus(taskId) {
+            const currentStatus = joinerProgress[currentJoiner][taskId].status;
+            joinerProgress[currentJoiner][taskId].status = currentStatus === 'pending' ? 'done' : 'pending';
+            renderTable();
+        }
+
+        function updateNote(taskId, value) {
+            joinerProgress[currentJoiner][taskId].notes = value;
+        }
+
+        function renderTable() {
+            const filterPic = document.getElementById('filter-pic').value;
+            const filterStatus = document.getElementById('filter-status').value;
+            const tbody = document.getElementById('tracker-body');
+            
+            tbody.innerHTML = '';
+            const userProgressData = joinerProgress[currentJoiner];
+
+            const filteredTasks = masterTasks.filter(task => {
+                const taskProg = userProgressData[task.id];
+                let matchPic = false;
+                if (filterPic === 'all') matchPic = true;
+                else if (task.pic.includes(filterPic)) matchPic = true;
+                else if (filterPic === 'TBC' && (task.pic === 'TBC' || task.pic.includes('/'))) matchPic = true;
+
+                let matchStatus = false;
+                if (filterStatus === 'all') matchStatus = true;
+                else if (taskProg.status === filterStatus) matchStatus = true;
+
+                return matchPic && matchStatus;
+            });
+
+            if (filteredTasks.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-500">ไม่พบรายการที่ตรงกับเงื่อนไขการกรองของ ${currentJoiner}</td></tr>`;
+                return;
+            }
+
+            filteredTasks.forEach(task => {
+                const taskProg = userProgressData[task.id];
+                const isDone = taskProg.status === 'done';
+                const statusBtnClass = isDone ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200';
+                const tr = document.createElement('tr');
+                tr.className = isDone ? 'bg-slate-50/50' : 'hover:bg-slate-50';
+                
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 font-medium">${task.id}</td>
+                    <td class="px-6 py-4 text-sm ${isDone ? 'text-slate-400 line-through' : 'text-slate-800 font-medium'}">${task.task}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">${task.time}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600"><span class="px-2 py-1 bg-slate-100 rounded text-xs font-semibold">${task.pic}</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <button onclick="toggleStatus(${task.id})" class="px-3 py-1 text-xs font-bold rounded-full border ${statusBtnClass}">${isDone ? '✓ Done' : 'Pending'}</button>
+                    </td>
+                    <td class="px-6 py-4 text-sm">
+                        <input type="text" value="${taskProg.notes}" onchange="updateNote(${task.id}, this.value)" placeholder="เพิ่ม Comment สำหรับ ${currentJoiner}..." class="w-full bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none py-1 px-1">
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- References Logic ---
+        
+        function determineDocType(url) {
+            const lowerUrl = url.toLowerCase();
+            if (lowerUrl.includes('docs.google.com/document')) return 'doc';
+            if (lowerUrl.includes('docs.google.com/spreadsheets')) return 'sheet';
+            if (lowerUrl.includes('docs.google.com/presentation')) return 'slide';
+            if (lowerUrl.includes('docs.google.com/forms')) return 'form';
+            if (lowerUrl.includes('.pdf')) return 'pdf';
+            return 'link';
+        }
+
+        function getDocIcon(type) {
+            switch(type) {
+                case 'doc': return '<span class="text-blue-500 text-2xl" title="Google Doc">📄</span>';
+                case 'sheet': return '<span class="text-emerald-500 text-2xl" title="Google Sheet">📊</span>';
+                case 'slide': return '<span class="text-amber-500 text-2xl" title="Google Slide">🗂️</span>';
+                case 'form': return '<span class="text-purple-500 text-2xl" title="Google Form">📋</span>';
+                case 'pdf': return '<span class="text-red-500 text-2xl" title="PDF Document">📕</span>';
+                default: return '<span class="text-slate-400 text-2xl" title="External Link">🔗</span>';
+            }
+        }
+
+        function renderDocs() {
+            const listEl = document.getElementById('document-list');
+            const countEl = document.getElementById('doc-count');
+            listEl.innerHTML = '';
+            
+            countEl.textContent = `${referenceDocs.length} รายการ`;
+
+            if (referenceDocs.length === 0) {
+                listEl.innerHTML = `<li class="px-6 py-8 text-center text-slate-500">ยังไม่มีเอกสารอ้างอิงในระบบ</li>`;
+                return;
+            }
+
+            // Render from newest to oldest
+            [...referenceDocs].reverse().forEach(doc => {
+                const li = document.createElement('li');
+                li.className = "px-6 py-4 hover:bg-slate-50 transition-colors flex items-center justify-between group";
+                
+                li.innerHTML = `
+                    <div class="flex items-center space-x-4 overflow-hidden">
+                        <div class="flex-shrink-0">${getDocIcon(doc.type)}</div>
+                        <div class="flex-grow min-w-0">
+                            <a href="${doc.url}" target="_blank" rel="noopener noreferrer" class="text-base font-semibold text-indigo-600 hover:text-indigo-800 hover:underline truncate block">
+                                ${doc.title}
+                            </a>
+                            <p class="text-xs text-slate-500 mt-0.5 truncate">${doc.url !== '#' ? doc.url : 'Simulated File Link'}</p>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0 ml-4 flex items-center space-x-3">
+                        <span class="text-xs text-slate-400 bg-slate-100 px-2 py-1 rounded hidden sm:inline-block">เพิ่มเมื่อ: ${doc.dateAdded}</span>
+                        <button onclick="deleteDoc(${doc.id})" class="text-slate-300 hover:text-red-500 transition-colors p-1" title="ลบเอกสารนี้">
+                            🗑️
+                        </button>
+                    </div>
+                `;
+                listEl.appendChild(li);
+            });
+        }
+
+        function handleAddNewDoc(e) {
+            e.preventDefault();
+            const titleInput = document.getElementById('doc-title').value.trim();
+            const urlInput = document.getElementById('doc-url').value.trim();
+
+            if (titleInput && urlInput) {
+                const newDoc = {
+                    id: Date.now(),
+                    title: titleInput,
+                    url: urlInput,
+                    dateAdded: new Date().toLocaleDateString('th-TH'),
+                    type: determineDocType(urlInput)
+                };
+
+                referenceDocs.push(newDoc);
+                document.getElementById('add-doc-form').reset();
+                renderDocs();
+                
+                // Show tiny success feedback
+                const btn = e.target.querySelector('button[type="submit"]');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✅ เพิ่มสำเร็จ';
+                btn.classList.add('bg-emerald-600');
+                btn.classList.remove('bg-indigo-600');
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('bg-emerald-600');
+                    btn.classList.add('bg-indigo-600');
+                }, 2000);
+            }
+        }
+
+        function deleteDoc(id) {
+            if(confirm('คุณแน่ใจหรือไม่ว่าต้องการลบลิงก์เอกสารนี้?')) {
+                referenceDocs = referenceDocs.filter(d => d.id !== id);
+                renderDocs();
+            }
+        }
+
+        // --- 3. Chart Initialization ---
+        function initChart() {
+            const ctx = document.getElementById('progressionChart').getContext('2d');
+            Chart.defaults.font.family = "'Prompt', sans-serif";
+            Chart.defaults.color = '#64748b';
+
+            progressionChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1-2', 'Week 3', 'Week 4', 'Week 6', 'Week 8', 'Week 10', 'Week 12 (Target)'],
+                    datasets: [{
+                        label: 'Expected Cases / Day',
+                        data: [0, 1, 2, 3.5, 4.5, 5.5, 6.5],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#4f46e5',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        fill: true, tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { max: 8, title: { display: true, text: 'จำนวนเคสเฉลี่ยต่อวัน', font: { weight: 'bold' } } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDocs(); // Also render docs in background
+        });
+    </script>
+</body>
+</html>
